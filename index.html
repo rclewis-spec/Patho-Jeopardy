@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUR2063 Final Exam Jeopardy Review</title>
+<meta name="claude:search" content="A Jeopardy-style pathophysiology review game for nursing students covering Modules 1 to 10. Students enter their name, pick dollar-value clues in any order on a blue game board, answer multiple-choice and select-all-that-apply questions with rationales, and find hidden Double Jeopardy clues. At the end they get a colorful report of accuracy by module, weak areas to study, and missed questions.">
+<style>
+  :root{
+    --navy:#06341f; --board:#0f7a43; --board2:#169b57; --gold:#ffcc33; --gold2:#ffb703;
+    --ink:#14213d; --paper:#f7f9ff; --green:#16a34a; --red:#e03b4b; --amber:#f2a516;
+    --m01:#ff7a59; --m02:#3fb4ff; --m03:#8b5cf6; --m04:#f59e0b; --m05:#ec4899;
+    --m06:#10b981; --m07:#ef4444; --m08:#6366f1; --m09:#06b6d4; --m10:#e11d48;
+  }
+  *{box-sizing:border-box}
+  html{background:#052615}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 20% 0%,#1fae63 0%,#0a4a2b 55%,#052615 100%);background-attachment:fixed;min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- START ---------- */
+  #start{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .start-card{background:#fff;border-radius:24px;max-width:560px;width:100%;padding:36px 32px;text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative;overflow:hidden}
+  .start-card:before{content:"";position:absolute;inset:0 0 auto 0;height:10px;
+    background:linear-gradient(90deg,var(--m02),var(--m03),var(--m01),var(--m04),var(--m05),var(--m06),var(--m07),var(--m08),var(--m09),var(--m10))}
+  .hosp{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#c81d3a;letter-spacing:.5px;font-size:14px;text-transform:uppercase}
+  .cross{width:26px;height:26px;background:#e63946;border-radius:6px;position:relative}
+  .cross:before,.cross:after{content:"";position:absolute;background:#fff;border-radius:2px}
+  .cross:before{width:6px;height:18px;left:10px;top:4px}.cross:after{width:18px;height:6px;left:4px;top:10px}
+  .start-card h1{font-size:40px;margin:14px 0 4px;color:var(--board);letter-spacing:1px;font-weight:900;
+    text-shadow:2px 2px 0 var(--gold)}
+  .start-card .sub{color:#555;margin:0 0 22px}
+  .start-card label{display:block;text-align:left;font-weight:600;margin-bottom:6px}
+  .name-row{display:flex;align-items:center;border:2px solid #c4e8d3;border-radius:12px;overflow:hidden}
+  .name-row span{background:#e8f7ee;padding:14px;font-weight:700;color:var(--board)}
+  .name-row input{flex:1;border:0;padding:14px;font-size:17px;outline:none;min-width:0}
+  .name-row:focus-within{border-color:var(--board)}
+  .err{color:var(--red);font-size:14px;min-height:20px;text-align:left;margin-top:6px}
+  .btn{border:0;border-radius:12px;padding:14px 22px;font-size:17px;font-weight:700}
+  .btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold2));color:var(--navy);box-shadow:0 4px 0 #c98a00}
+  .btn-gold:active{transform:translateY(2px);box-shadow:0 2px 0 #c98a00}
+  .btn-blue{background:var(--board);color:#fff;box-shadow:0 4px 0 #075a30}
+  .btn-ghost{background:#e8f7ee;color:var(--board)}
+  .btn-wide{width:100%;margin-top:10px}
+  .rules{text-align:left;background:#effaf3;border-radius:14px;padding:14px 18px;margin-top:20px;font-size:14.5px;line-height:1.5}
+  .rules b{color:var(--board)}
+  .rules ul{margin:6px 0 0;padding-left:20px}
+
+  /* ---------- GAME ---------- */
+  #game{max-width:1200px;margin:0 auto;padding:16px}
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand h2{margin:0;font-size:22px;letter-spacing:1px;color:var(--gold);font-weight:900}
+  .brand small{display:block;color:#bdeed1;font-weight:500;letter-spacing:.3px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14.5px}
+  .pill b{color:var(--gold)}
+  .pill.score b{font-size:17px}
+  .end-btn{background:#fff;color:var(--board);border:0;border-radius:999px;padding:9px 16px;font-weight:700}
+
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#000;padding:8px;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .cat{background:linear-gradient(180deg,var(--board2),var(--board));color:#fff;text-align:center;padding:12px 6px;border-radius:6px;
+    min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:6px solid var(--c)}
+  .cat .ico{font-size:28px;line-height:1}
+  .cat .mods{font-size:11.5px;letter-spacing:1px;color:var(--gold);font-weight:800;margin-top:6px}
+  .cat .nm{font-size:13.5px;font-weight:800;text-transform:uppercase;line-height:1.15;margin-top:3px}
+  .tile{background:linear-gradient(180deg,var(--board2),var(--board));border:0;border-radius:6px;color:var(--gold);
+    font-size:clamp(22px,3.4vw,40px);font-weight:900;min-height:78px;text-shadow:2px 2px 0 #000;transition:transform .12s,filter .12s;position:relative}
+  .tile:hover:not(:disabled){transform:scale(1.04);filter:brightness(1.2);z-index:2}
+  .tile:disabled{cursor:default;background:#0b3d23;text-shadow:none;font-size:15px}
+  .tile.ok{color:#7af0ad}.tile.no{color:#ff9aa5}
+  .tile .res{display:block;font-size:26px}
+  .legend{color:#c6efd6;font-size:13px;text-align:center;margin-top:10px}
+
+  /* ---------- MODAL ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(2,22,12,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .qcard{background:#fff;border-radius:20px;max-width:780px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .qhead{padding:16px 22px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:20px 20px 0 0}
+  .qhead .t{font-weight:800;letter-spacing:.5px}
+  .qhead .v{background:var(--gold);color:var(--navy);font-weight:900;border-radius:999px;padding:6px 14px;white-space:nowrap}
+  .qbody{padding:22px}
+  .modtag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;padding:4px 10px;border-radius:999px;color:#fff;margin-bottom:10px}
+  .stem{font-size:19px;line-height:1.45;font-weight:600;margin:0 0 6px}
+  .sata{color:var(--board);font-weight:700;font-size:14px;margin-bottom:12px}
+  .opts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid #d3e9dc;background:#f8fcf9;border-radius:12px;padding:12px 14px;font-size:16px;transition:border-color .12s,background .12s}
+  .opt:hover:not(:disabled){border-color:var(--board);background:#eaf7ef}
+  .opt .let{flex:0 0 34px;height:34px;border-radius:9px;background:#ddf3e6;color:var(--board);font-weight:900;display:flex;align-items:center;justify-content:center}
+  .opt.sel{border-color:var(--board);background:#dff3e7}
+  .opt.sel .let{background:var(--board);color:#fff}
+  .opt.correct{border-color:var(--green);background:#e8f8ef}
+  .opt.correct .let{background:var(--green);color:#fff}
+  .opt.wrong{border-color:var(--red);background:#fdecee}
+  .opt.wrong .let{background:var(--red);color:#fff}
+  .opt.missed{border-style:dashed;border-color:var(--green)}
+  .opt .mark{margin-left:auto;font-weight:800;font-size:13px;white-space:nowrap}
+  .opt:disabled{cursor:default;color:var(--ink);opacity:1}
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .feedback{margin-top:18px;border-radius:14px;padding:16px 18px;line-height:1.5}
+  .feedback.good{background:#e8f8ef;border-left:6px solid var(--green)}
+  .feedback.bad{background:#fdecee;border-left:6px solid var(--red)}
+  .feedback h3{margin:0 0 6px;font-size:20px}
+  .feedback .ans{font-weight:700;margin:6px 0}
+  .feedback .rat{background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px}
+  .feedback .rat b{color:var(--board)}
+
+  .dd{background:linear-gradient(135deg,#ffcc33,#ff8a00,#e63946);color:#fff;text-align:center;padding:50px 24px;border-radius:20px}
+  .dd h2{font-size:clamp(34px,7vw,62px);margin:0;font-weight:900;text-shadow:3px 3px 0 rgba(0,0,0,.3);animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .dd p{font-size:19px;margin:12px 0 26px}
+
+  /* ---------- REPORT ---------- */
+  #report{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+  .rep{background:#fff;border-radius:22px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .rep-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:flex-start;border-bottom:3px solid #e8f7ee;padding-bottom:16px}
+  .rep-head h1{margin:6px 0 2px;color:var(--board);font-size:30px}
+  .rep-head .meta{color:#666;font-size:14px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+  .kpi{border-radius:16px;padding:16px;color:#fff}
+  .kpi .n{font-size:30px;font-weight:900}
+  .kpi .l{font-size:13px;opacity:.95;font-weight:600}
+  .k1{background:linear-gradient(135deg,#169b57,#0f7a43)}.k2{background:linear-gradient(135deg,#0ea5a0,#0b7f7b)}
+  .k3{background:linear-gradient(135deg,#ff8a00,#e66a00)}.k4{background:linear-gradient(135deg,#8b5cf6,#6d3fe0)}
+  .rep h2{color:var(--board);margin:26px 0 10px;font-size:21px;display:flex;align-items:center;gap:8px}
+  .modrow{display:grid;grid-template-columns:minmax(170px,260px) 1fr 74px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eaf3ee}
+  .modrow .nm{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+  .bar{height:18px;background:#e7f1eb;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .pct{font-weight:800;text-align:right;font-size:14px}
+  .na{color:#999;font-weight:600;font-size:13px}
+  .weak-card{border-radius:14px;padding:14px 16px;margin-bottom:12px;border-left:7px solid;background:#fff8f0}
+  .weak-card.red{border-color:var(--red);background:#fff1f2}
+  .weak-card.amber{border-color:var(--amber);background:#fff8e8}
+  .weak-card h3{margin:0 0 6px;font-size:17px}
+  .weak-card .lvl{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:middle}
+  .weak-card ul{margin:6px 0 0;padding-left:20px;line-height:1.5}
+  .strong{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px;color:#fff}
+  .miss{border:1px solid #dceee3;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .miss .q{font-weight:600;margin:6px 0}
+  .miss .you{color:var(--red);font-size:14.5px}
+  .miss .right{color:var(--green);font-weight:700;font-size:14.5px}
+  .miss .r{font-size:14.5px;background:#f1faf4;border-radius:10px;padding:8px 10px;margin-top:6px}
+  .rep-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+  .good-msg{background:#e8f8ef;border-radius:14px;padding:14px 16px;font-weight:600}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+
+  @media (max-width:720px){
+    .board{gap:4px;padding:4px}
+    .cat{min-height:84px;padding:8px 3px}.cat .ico{font-size:20px}.cat .nm{font-size:10px}.cat .mods{font-size:9.5px}
+    .tile{min-height:58px}
+    .modrow{grid-template-columns:1fr 60px}.modrow .bar{grid-column:1/-1;grid-row:2}
+    .rep{padding:18px}
+  }
+  @media print{
+    body{background:#fff}
+    #game,#start,.rep-actions,.overlay{display:none!important}
+    .rep{box-shadow:none;padding:0}
+    .kpi,.bar i,.dot,.chip,.weak-card,.lvl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .miss,.weak-card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= START ================= -->
+<section id="start">
+  <div class="start-card">
+    <div class="hosp"><span class="cross"></span> Rasmussen Hospital • Education Department</div>
+    <h1>PATHO JEOPARDY</h1>
+    <p class="sub">NUR2063 Essentials of Pathophysiology • Final Exam Review</p>
+    <label for="nameInput">Enter your name to clock in</label>
+    <div class="name-row"><span>Nurse</span><input id="nameInput" type="text" maxlength="30" placeholder="Your name" autocomplete="off"></div>
+    <div class="err" id="nameErr"></div>
+    <button class="btn btn-gold btn-wide" id="startBtn">Start Shift ▶</button>
+    <button class="btn btn-ghost btn-wide hidden" id="resumeBtn"></button>
+    <div class="rules">
+      <b>How to play</b>
+      <ul>
+        <li>25 clues across 5 categories (Modules 1–10). Pick them <b>in any order</b>.</li>
+        <li>Correct answer = earn the dollar value. Wrong answer = $0 (no penalty).</li>
+        <li>Watch out for surprise <b>Double Jeopardy</b> clues! They are worth twice the value, and you need <b>every</b> correct choice for credit.</li>
+        <li>When you finish, or tap <b>End &amp; Get Report</b>, you'll get a report of your weak areas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="hidden">
+  <div class="topbar">
+    <div class="brand">
+      <span class="cross"></span>
+      <div><h2>PATHO JEOPARDY</h2><small id="playerLabel">Nurse</small></div>
+    </div>
+    <div class="stats">
+      <div class="pill score">Score <b id="scoreVal">$0</b></div>
+      <div class="pill">Answered <b id="doneVal">0/25</b></div>
+      <div class="pill">Correct <b id="corrVal">0</b></div>
+      <button class="end-btn" id="endBtn">End &amp; Get Report 📋</button>
+    </div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="legend">Tap any dollar value • ✔ = correct • ✘ = missed</div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section id="report" class="hidden"><div class="rep" id="repInner"></div></section>
+
+<!-- ================= MODAL ================= -->
+<div class="overlay hidden" id="overlay"><div class="qcard" id="qcard"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ===================== DATA (from NUR2063_Final_Exam_Jeopardy_Revised.pptx) ===================== */
+const MODULES = {
+  2:{name:"Cells, Fluids & Acid-Base", color:"var(--m02)", hex:"#3fb4ff",
+     tips:["Passive vs. active transport (diffusion, facilitated diffusion, osmosis, active transport)","Potassium, sodium and calcium imbalances with their ECG and neuromuscular findings","ABG interpretation: decide respiratory vs. metabolic, then acidosis vs. alkalosis, then compensation"]},
+  3:{name:"Immunity & Infection", color:"var(--m03)", hex:"#8b5cf6",
+     tips:["Active vs. passive immunity and the role of memory B and T cells","Inflammation and infection progressing to sepsis and septic shock","Signs of organ dysfunction and poor perfusion: mental status, urine output, blood pressure"]},
+  1:{name:"Skin, Bones & Cancer", color:"var(--m01)", hex:"#ff7a59",
+     tips:["Burn depth classification: superficial, partial-thickness, full-thickness","Compartment syndrome early signs (pain out of proportion, pain on passive stretch, paresthesia)","Chemotherapy effects: neutropenia, ANC and neutropenic fever"]},
+  4:{name:"Gastrointestinal", color:"var(--m04)", hex:"#f59e0b",
+     tips:["Peptic ulcer disease causes (NSAIDs, H. pylori) and the protective role of prostaglandins","Acute pancreatitis: enzyme autodigestion, epigastric pain to the back, lipase/amylase","GERD, malabsorption and other GI mechanisms"]},
+  5:{name:"Genitourinary & Reproductive", color:"var(--m05)", hex:"#ec4899",
+     tips:["Cystitis vs. pyelonephritis (systemic signs, flank pain, CVA tenderness)","Ectopic pregnancy rupture: hemorrhage, referred shoulder pain, shock","Other reproductive disorders: PID, endometriosis, ovarian cysts"]},
+  6:{name:"Endocrine", color:"var(--m06)", hex:"#10b981",
+     tips:["Thyroid lab patterns and negative feedback (TSH vs. free T₄)","ADH disorders: diabetes insipidus vs. SIADH (urine output, serum sodium)","DKA: hyperglycemia, ketones, metabolic acidosis, Kussmaul respirations, dehydration"]},
+  7:{name:"Hematologic", color:"var(--m07)", hex:"#ef4444",
+     tips:["Classifying anemias by MCV: microcytic (iron) vs. macrocytic (B₁₂/folate)","Sickle cell disease: triggers for sickling and vaso-occlusive crisis","Clotting and bleeding disorders"]},
+  8:{name:"Neurologic", color:"var(--m08)", hex:"#6366f1",
+     tips:["Parkinson disease: dopamine loss in the substantia nigra; tremor, rigidity, bradykinesia","Acute stroke priorities: last known well, glucose check, stroke alert, NPO until swallow screen","Increased ICP: early vs. late signs, Cushing triad"]},
+  9:{name:"Respiratory", color:"var(--m09)", hex:"#06b6d4",
+     tips:["Asthma: bronchoconstriction, inflammation and mucus raising airway resistance","Emphysema/COPD: alveolar destruction, loss of elastic recoil, air trapping","ARDS: capillary leak, low compliance, intrapulmonary shunting, refractory hypoxemia"]},
+  10:{name:"Cardiovascular", color:"var(--m10)", hex:"#e11d48",
+     tips:["Left vs. right heart failure: pulmonary congestion vs. systemic congestion","Myocardial infarction: ischemia → cell injury → troponin release","Hemodynamics: preload, afterload, hydrostatic pressure"]}
+};
+const MOD_ORDER = [2,3,1,4,5,6,7,8,9,10];
+
+const CATS = [
+  {mods:"MODULES 2 & 3", name:"Cells, Fluids, Immunity & Infection", ico:"🧬", color:"var(--m02)"},
+  {mods:"MODULES 1 & 4", name:"Skin, Bones, Cancer & GI", ico:"🦴", color:"var(--m01)"},
+  {mods:"MODULES 5 & 6", name:"GU, Reproductive & Endocrine", ico:"🫘", color:"var(--m05)"},
+  {mods:"MODULES 7 & 8", name:"Hematologic & Neurologic", ico:"🧠", color:"var(--m07)"},
+  {mods:"MODULES 9 & 10", name:"Respiratory & Cardiovascular", ico:"🫁", color:"var(--m09)"}
+];
+
+// cat index, value, module, topic, stem, options, correct (array of indices), rationale, dd
+const Q = [
+ [0,100,2,"Cell membrane transport","Glucose enters a cell through a carrier protein, moving down its concentration gradient without ATP. Which process is occurring?",["Active transport","Facilitated diffusion","Endocytosis","Osmosis"],[1],"Facilitated diffusion uses a carrier or channel to move solutes down their gradient without ATP."],
+ [0,200,2,"Hyperkalemia","The nurse reviews a potassium level of 6.2 mEq/L. Which finding is most concerning?",["Dry mucous membranes","Hyperactive bowel sounds","Peaked T waves","Increased thirst"],[2],"Hyperkalemia alters cardiac electrical conduction and may cause life-threatening dysrhythmias."],
+ [0,300,3,"Sepsis & organ perfusion","A client with a suspected infection may be developing sepsis. Which findings suggest organ dysfunction or impaired perfusion?",["New confusion","Urine output 15 mL/hr","BP 82/46 mm Hg","Localized redness only","Stable mental status"],[0,1,2],"Altered mentation, oliguria and hypotension suggest impaired tissue perfusion and organ dysfunction. Local redness alone or stable mentation does not.",true],
+ [0,400,3,"Vaccines & active immunity","A client receives a vaccine. Which response explains long-term protection after successful immunization?",["Production of memory lymphocytes","Transfer of preformed antibodies","Immediate destruction of all pathogens","Suppression of antigen recognition"],[0],"Active immunity generates antigen-specific memory cells that respond more rapidly to subsequent exposure."],
+ [0,500,2,"Acid-base (ABG interpretation)","After repeated vomiting, a client has pH 7.49, PaCO₂ 44 mm Hg and HCO₃⁻ 33 mEq/L. Which imbalance is primary?",["Respiratory acidosis","Metabolic acidosis","Respiratory alkalosis","Metabolic alkalosis"],[3],"Loss of gastric hydrochloric acid raises bicarbonate relative to acid; elevated pH and HCO₃⁻ indicate metabolic alkalosis."],
+
+ [1,100,1,"Burn depth","A client has a red, moist, blistered burn that is very painful. Which depth is most consistent with these findings?",["Superficial burn","Full-thickness burn","Superficial partial-thickness burn","Deep injury extending into muscle"],[2],"Superficial partial-thickness burns injure the epidermis and superficial dermis; exposed nerve endings cause pain and blistering."],
+ [1,200,4,"Peptic ulcer / NSAIDs","A client with a history of frequent NSAID use develops a gastric ulcer. Which mechanism contributes to ulcer formation?",["Reduced protective prostaglandins","Increased gastric mucus production","Increased lower esophageal sphincter tone","Decreased gastric acid exposure"],[0],"NSAIDs inhibit prostaglandin synthesis, reducing protective mucus, bicarbonate and mucosal blood flow."],
+ [1,300,1,"Neutropenia & chemotherapy","A client receiving chemotherapy has an absolute neutrophil count of 400/mm³. Which finding requires immediate follow-up?",["Mild hair loss","Decreased appetite","Mild fatigue","Temperature 101.3°F (38.5°C)"],[3],"Severe neutropenia impairs bacterial defense. Fever may be the only early sign of a serious infection."],
+ [1,400,1,"Compartment syndrome","A client with a tibial fracture may have acute compartment syndrome. Which findings support this concern?",["Pain with passive toe movement","Pain relieved by prescribed analgesia","Tense, swollen lower leg","New paresthesia in the foot","Warm foot with painless movement"],[0,2,3],"Rising pressure within a closed fascial compartment impairs perfusion and nerve function. Severe stretch pain, tense swelling and paresthesia are concerning.",true],
+ [1,500,4,"Acute pancreatitis","A client has severe epigastric pain radiating to the back and elevated serum lipase. Which mechanism explains the suspected disorder?",["Loss of intestinal villi","Premature activation of pancreatic enzymes","Obstruction of the lower esophageal sphincter","Excessive absorption of gastric acid"],[1],"In acute pancreatitis, premature enzyme activation causes pancreatic autodigestion, inflammation and tissue injury."],
+
+ [2,100,5,"Pyelonephritis","A client reports dysuria, fever, chills and flank pain. Which condition best explains these findings?",["Uncomplicated cystitis","Stress incontinence","Benign prostatic hyperplasia","Acute pyelonephritis"],[3],"An ascending urinary infection reaching the renal pelvis and kidney tissue causes systemic symptoms and flank pain."],
+ [2,200,6,"Graves disease / thyroid labs","A client with Graves disease reports heat intolerance and palpitations. Which laboratory pattern is expected?",["High free T₄ and low TSH","Low free T₄ and high TSH","Low free T₄ and low TSH","Normal free T₄ and high TSH"],[0],"TSH receptor stimulation increases thyroid hormone output. Negative feedback suppresses pituitary TSH."],
+ [2,300,5,"Ruptured ectopic pregnancy","A client with a positive pregnancy test develops sudden unilateral pelvic pain, shoulder pain and hypotension. Which complication is suspected?",["Uncomplicated ovarian cyst","Endometriosis","Ruptured ectopic pregnancy","Pelvic inflammatory disease"],[2],"A ruptured ectopic pregnancy can cause intra-abdominal hemorrhage, referred shoulder pain and hypovolemic shock."],
+ [2,400,6,"Diabetes insipidus (ADH)","A client produces 6 L of dilute urine daily and has a serum sodium of 152 mEq/L. Which alteration best explains these findings?",["Excess aldosterone loss","Reduced ADH effect","Excess insulin release","Increased ADH effect"],[1],"In diabetes insipidus, inadequate ADH action reduces renal water reabsorption, causing dilute polyuria and possible hypernatremia."],
+ [2,500,6,"Diabetic ketoacidosis","A client with type 1 diabetes has a glucose of 468 mg/dL and diabetic ketoacidosis. Which additional findings are expected?",["Kussmaul respirations","Elevated serum bicarbonate","Positive blood ketones","Metabolic alkalosis","Dehydration"],[0,2,4],"Insulin deficiency promotes ketogenesis and acidosis. Deep respirations compensate for acidosis; osmotic diuresis causes dehydration.",true],
+
+ [3,100,7,"Iron-deficiency anemia","A client has fatigue, pallor, low hemoglobin and an MCV of 70 fL. Which deficiency is most likely?",["Vitamin B₁₂","Folate","Iron","Vitamin K"],[2],"Iron deficiency reduces hemoglobin synthesis, producing small (microcytic), often hypochromic red blood cells."],
+ [3,200,8,"Parkinson disease","A client develops a resting tremor, rigidity and bradykinesia. Which neurotransmitter is decreased?",["Dopamine","Histamine","Serotonin","Epinephrine"],[0],"Parkinson disease involves degeneration of dopamine-producing neurons in the substantia nigra, impairing motor control."],
+ [3,300,7,"Sickle cell crisis","A client with sickle cell disease develops severe bone pain during dehydration. Which mechanism causes the pain?",["Increased platelet production","Excessive iron absorption","Increased plasma volume","Microvascular obstruction by sickled cells"],[3],"Deoxygenated hemoglobin S polymerizes; dehydration promotes sickling, vaso-occlusion and tissue ischemia."],
+ [3,400,8,"Acute stroke actions","A client suddenly develops right-sided weakness and difficulty speaking. Which actions are appropriate for suspected acute stroke?",["Determine last known well time","Give oral fluids immediately","Check blood glucose","Activate the stroke response","Wait for symptoms to resolve"],[0,2,3],"Time last known well guides treatment eligibility, glucose checks identify a stroke mimic, and rapid stroke activation reduces delays. Keep NPO until swallowing safety is assessed.",true],
+ [3,500,8,"Increased ICP (Cushing triad)","A client with a head injury develops worsening consciousness. Which set of findings suggests a late increase in intracranial pressure?",["Hypotension, tachycardia, rapid breathing","Widened pulse pressure, bradycardia, irregular breathing","Fever, tachycardia, narrow pulse pressure","Hypertension, tachycardia, regular breathing"],[1],"Cushing triad is a late sign of rising intracranial pressure and threatened brainstem function."],
+
+ [4,100,9,"Asthma airway resistance","A client with asthma develops expiratory wheezing. Which change primarily increases airway resistance?",["Bronchial smooth muscle constriction","Increased alveolar surface area","Reduced pulmonary blood flow","Increased lung elastic recoil"],[0],"Bronchoconstriction, airway inflammation and mucus narrow the airways, especially during expiration."],
+ [4,200,9,"Emphysema","A client with emphysema has prolonged expiration and air trapping. Which structural change explains this?",["Fluid accumulation in the pleural space","Thickening of the chest wall","Destruction of alveolar walls and loss of elastic recoil","Increased surfactant production"],[2],"Alveolar destruction reduces elastic recoil, promotes expiratory airway collapse and decreases gas-exchange surface area."],
+ [4,300,10,"Left-sided heart failure","A client with left ventricular failure develops orthopnea and bilateral crackles. Which mechanism causes these findings?",["Decreased pulmonary capillary pressure","Increased pulmonary capillary hydrostatic pressure","Reduced systemic venous pressure","Increased alveolar surfactant"],[1],"Left ventricular dysfunction raises left atrial and pulmonary venous pressures, forcing fluid into lung interstitium and alveoli."],
+ [4,400,10,"Myocardial infarction / troponin","A client has persistent chest pressure and a rising cardiac troponin level. Which process explains the troponin elevation?",["Reversible skeletal muscle fatigue","Increased cardiac preload alone","Bronchial smooth muscle contraction","Injury to cardiac muscle cells"],[3],"In myocardial infarction, sustained ischemia damages cardiomyocytes, releasing cardiac troponin into the bloodstream."],
+ [4,500,9,"ARDS & hypoxemia","A client with sepsis develops acute respiratory distress syndrome (ARDS). Which changes contribute to hypoxemia?",["Increased alveolar-capillary permeability","Increased lung compliance","Protein-rich fluid in alveoli","Improved alveolar ventilation","Intrapulmonary shunting"],[0,2,4],"Inflammatory capillary leak floods alveoli, decreases lung compliance and causes perfusion of poorly ventilated alveoli, producing shunt and severe hypoxemia.",true]
+].map((r,i)=>({id:i,cat:r[0],val:r[1],mod:r[2],topic:r[3],stem:r[4],opts:r[5],ans:r[6],rat:r[7],dd:!!r[8]}));
+
+const LET = "ABCDE";
+const KEY = "nur2063_jeopardy_v1";
+
+/* ===================== STATE ===================== */
+let S = {name:"", results:{}, startedAt:null};   // results[id] = {correct:bool, picked:[...], earned:n}
+const $ = id => document.getElementById(id);
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); return s && s.name ? s : null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+const money = n => "$" + n.toLocaleString();
+const pointValue = q => q.dd ? q.val*2 : q.val;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===================== START ===================== */
+const saved = load();
+if(saved && Object.keys(saved.results).length < Q.length){
+  $("resumeBtn").textContent = `Resume Nurse ${saved.name}'s game (${Object.keys(saved.results).length}/25 answered)`;
+  $("resumeBtn").classList.remove("hidden");
+}
+$("resumeBtn").onclick = () => { S = saved; enterGame(); };
+$("startBtn").onclick = startNew;
+$("nameInput").addEventListener("keydown", e => { if(e.key==="Enter") startNew(); });
+
+function startNew(){
+  const n = $("nameInput").value.trim();
+  if(n.length < 2){ $("nameErr").textContent = "Please enter your name (at least 2 letters)."; $("nameInput").focus(); return; }
+  S = {name:n, results:{}, startedAt:Date.now()};
+  save(); enterGame();
+}
+function enterGame(){
+  $("start").classList.add("hidden"); $("report").classList.add("hidden"); $("game").classList.remove("hidden");
+  $("playerLabel").textContent = "Nurse " + S.name + " • NUR2063 Final Review";
+  renderBoard(); updateStats();
+}
+
+/* ===================== BOARD ===================== */
+function renderBoard(){
+  const b = $("board"); b.innerHTML = "";
+  CATS.forEach(c => {
+    const d = document.createElement("div"); d.className = "cat"; d.style.setProperty("--c", c.color);
+    d.innerHTML = `<div class="ico">${c.ico}</div><div class="mods">${c.mods}</div><div class="nm">${c.name}</div>`;
+    b.appendChild(d);
+  });
+  [100,200,300,400,500].forEach(v => {
+    CATS.forEach((c,ci) => {
+      const q = Q.find(x => x.cat===ci && x.val===v);
+      const r = S.results[q.id];
+      const t = document.createElement("button");
+      t.className = "tile";
+      if(r){
+        t.disabled = true; t.classList.add(r.correct ? "ok" : "no");
+        t.innerHTML = `<span class="res">${r.correct?"✔":"✘"}</span>${q.dd?"DJ ":""}${money(pointValue(q))}`;
+        t.setAttribute("aria-label", `${c.name} ${v} answered ${r.correct?"correctly":"incorrectly"}`);
+      } else {
+        t.textContent = money(v);
+        t.setAttribute("aria-label", `${c.name} for ${v}`);
+        t.onclick = () => openQ(q);
+      }
+      b.appendChild(t);
+    });
+  });
+}
+function updateStats(){
+  const rs = Object.values(S.results);
+  $("scoreVal").textContent = money(rs.reduce((a,r)=>a+r.earned,0));
+  $("doneVal").textContent = rs.length + "/25";
+  $("corrVal").textContent = rs.filter(r=>r.correct).length;
+}
+
+/* ===================== QUESTION ===================== */
+let cur = null, picked = new Set(), answered = false;
+
+function openQ(q){
+  cur = q; picked = new Set(); answered = false;
+  $("overlay").classList.remove("hidden");
+  if(q.dd){
+    $("qcard").innerHTML = `<div class="dd"><h2>DOUBLE<br>JEOPARDY!</h2>
+      <p>This clue is worth <b>${money(pointValue(q))}</b>.<br>Select all that apply — every correct choice is needed for credit.</p>
+      <button class="btn btn-blue" id="ddGo">Show the Clue ▶</button></div>`;
+    $("ddGo").onclick = () => drawQ(q);
+    $("ddGo").focus();
+  } else drawQ(q);
+}
+
+function drawQ(q){
+  const m = MODULES[q.mod], multi = q.ans.length > 1;
+  $("qcard").innerHTML = `
+    <div class="qhead" style="background:linear-gradient(90deg,var(--board),${m.hex})">
+      <span class="t">${esc(CATS[q.cat].name)}</span>
+      <span class="v">${q.dd?"DOUBLE JEOPARDY • ":""}${money(pointValue(q))}</span>
+    </div>
+    <div class="qbody">
+      <span class="modtag" style="background:${m.hex}">MODULE ${String(q.mod).padStart(2,"0")} • ${esc(m.name.toUpperCase())}</span>
+      <p class="stem">${esc(q.stem)}</p>
+      ${multi?`<div class="sata">☑ Select all that apply.</div>`:""}
+      <div class="opts" id="opts">${q.opts.map((o,i)=>`
+        <button class="opt" data-i="${i}" role="${multi?"checkbox":"radio"}" aria-checked="false">
+          <span class="let">${LET[i]}</span><span>${esc(o)}</span><span class="mark"></span></button>`).join("")}
+      </div>
+      <div id="fb"></div>
+      <div class="actions" id="acts">
+        <button class="btn btn-ghost" id="skipBtn">Back to Board</button>
+        <button class="btn btn-gold" id="subBtn" disabled style="opacity:.5">Submit Answer</button>
+      </div>
+    </div>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => toggle(+b.dataset.i));
+  $("subBtn").onclick = submit;
+  $("skipBtn").onclick = closeQ;
+}
+
+function toggle(i){
+  if(answered) return;
+  const multi = cur.ans.length > 1;
+  if(multi){ picked.has(i) ? picked.delete(i) : picked.add(i); }
+  else { picked = new Set([i]); }
+  document.querySelectorAll(".opt").forEach(b => {
+    const on = picked.has(+b.dataset.i);
+    b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
+  });
+  const sb = $("subBtn"); sb.disabled = picked.size===0; sb.style.opacity = picked.size? 1 : .5;
+}
+
+function submit(){
+  if(answered || !picked.size) return;
+  answered = true;
+  const q = cur, ans = new Set(q.ans);
+  const correct = picked.size===ans.size && [...picked].every(i=>ans.has(i));
+  const earned = correct ? pointValue(q) : 0;
+  S.results[q.id] = {correct, picked:[...picked].sort(), earned};
+  save();
+
+  document.querySelectorAll(".opt").forEach(b => {
+    const i = +b.dataset.i, mk = b.querySelector(".mark");
+    b.disabled = true; b.classList.remove("sel");
+    if(ans.has(i) && picked.has(i)){ b.classList.add("correct"); mk.textContent = "✔ Correct"; }
+    else if(ans.has(i)){ b.classList.add("correct","missed"); mk.textContent = "✔ Correct answer"; }
+    else if(picked.has(i)){ b.classList.add("wrong"); mk.textContent = "✘ Your choice"; }
+  });
+
+  const ansTxt = q.ans.map(i=>`${LET[i]}. ${esc(q.opts[i])}`).join("<br>");
+  $("fb").innerHTML = `<div class="feedback ${correct?"good":"bad"}">
+      <h3>${correct?`✅ Correct! +${money(earned)}`:"❌ Not quite"}</h3>
+      ${correct?"":`<div>${q.ans.length>1?"All correct choices were needed for credit.":""}</div>`}
+      <div class="ans">Correct answer${q.ans.length>1?"s":""}:<br>${ansTxt}</div>
+      <div class="rat"><b>Rationale:</b> ${esc(q.rat)}</div>
+    </div>`;
+  const done = Object.keys(S.results).length === Q.length;
+  $("acts").innerHTML = done
+    ? `<button class="btn btn-gold" id="toRep">See My Report 📋</button>`
+    : `<button class="btn btn-blue" id="backBtn">← Back to Board</button>`;
+  if(done) $("toRep").onclick = () => { closeQ(); showReport(); };
+  else { $("backBtn").onclick = closeQ; $("backBtn").focus(); }
+  renderBoard(); updateStats();
+  if(correct) confetti();
+}
+
+function closeQ(){ $("overlay").classList.add("hidden"); cur = null; }
+
+document.addEventListener("keydown", e => {
+  if(!cur || $("overlay").classList.contains("hidden")) return;
+  const k = e.key.toUpperCase();
+  const i = LET.indexOf(k);
+  if(i>-1 && i<cur.opts.length && document.querySelector(".opt")){ toggle(i); }
+  if(e.key==="Enter" && !answered && picked.size){ e.preventDefault(); submit(); }
+  if(e.key==="Escape" && (answered || !document.querySelector(".opt"))) closeQ();
+});
+
+$("endBtn").onclick = () => {
+  const n = Object.keys(S.results).length;
+  if(n===0){ alertBox("Answer at least one clue first, then you can get your report."); return; }
+  if(n < Q.length){
+    confirmBox(`You've answered ${n} of 25 clues. End the game and get your report now?`, showReport);
+  } else showReport();
+};
+
+/* small in-page dialogs (no browser pop-ups) */
+function alertBox(msg){
+  $("overlay").classList.remove("hidden");
+  $("qcard").innerHTML = `<div class="qbody" style="text-align:center"><p class="stem">${esc(msg)}</p>
+    <div class="actions" style="justify-content:center"><button class="btn btn-blue" id="okB">OK</button></div></div>`;
+  $("okB").onclick = closeQ;
+}
+function confirmBox(msg, yes){
+  $("overlay").classList.remove("hidden");
+  $("qcard").innerHTML = `<div class="qbody" style="text-align:center"><p class="stem">${esc(msg)}</p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn btn-ghost" id="noB">Keep Playing</button>
+      <button class="btn btn-gold" id="yesB">End &amp; Get Report</button></div></div>`;
+  $("noB").onclick = closeQ; $("yesB").onclick = () => { closeQ(); yes(); };
+}
+
+/* ===================== REPORT ===================== */
+function showReport(){
+  $("game").classList.add("hidden"); $("report").classList.remove("hidden");
+  window.scrollTo(0,0);
+
+  const rs = S.results, ids = Object.keys(rs).map(Number);
+  const answeredQ = ids.map(i=>Q[i]);
+  const nCorrect = answeredQ.filter(q=>rs[q.id].correct).length;
+  const score = answeredQ.reduce((a,q)=>a+rs[q.id].earned,0);
+  const maxPossible = answeredQ.reduce((a,q)=>a+pointValue(q),0);
+  const pct = answeredQ.length ? Math.round(nCorrect/answeredQ.length*100) : 0;
+  const sataQ = answeredQ.filter(q=>q.dd), sataOk = sataQ.filter(q=>rs[q.id].correct).length;
+
+  // per-module stats
+  const mstat = {};
+  MOD_ORDER.forEach(m => mstat[m] = {tot:Q.filter(q=>q.mod===m).length, ans:0, ok:0, missed:[]});
+  answeredQ.forEach(q => { const s=mstat[q.mod]; s.ans++; if(rs[q.id].correct) s.ok++; else s.missed.push(q); });
+
+  const colorFor = p => p>=80 ? "var(--green)" : p>=60 ? "var(--amber)" : "var(--red)";
+
+  const rows = MOD_ORDER.map(m => {
+    const s = mstat[m], M = MODULES[m];
+    if(!s.ans) return `<div class="modrow"><div class="nm"><span class="dot" style="background:${M.hex}"></span>Module ${m}: ${M.name}</div>
+      <div class="bar"><i style="width:0"></i></div><div class="pct na">not tried</div></div>`;
+    const p = Math.round(s.ok/s.ans*100);
+    return `<div class="modrow"><div class="nm"><span class="dot" style="background:${M.hex}"></span>Module ${m}: ${M.name}</div>
+      <div class="bar"><i style="width:${Math.max(p,4)}%;background:${colorFor(p)}"></i></div>
+      <div class="pct" style="color:${colorFor(p)}">${s.ok}/${s.ans} • ${p}%</div></div>`;
+  }).join("");
+
+  // weak areas: any module with a miss, sorted by accuracy
+  const weak = MOD_ORDER.filter(m => mstat[m].missed.length)
+    .map(m => ({m, p: mstat[m].ok/mstat[m].ans}))
+    .sort((a,b)=>a.p-b.p);
+  const weakHTML = weak.length ? weak.map(({m,p}) => {
+    const s = mstat[m], M = MODULES[m], pc = Math.round(p*100);
+    const red = pc < 60;
+    return `<div class="weak-card ${red?"red":"amber"}">
+      <h3><span class="dot" style="background:${M.hex};display:inline-block;margin-right:6px"></span>Module ${m}: ${M.name}
+        <span class="lvl" style="background:${red?"var(--red)":"var(--amber)"}">${red?"PRIORITY":"REVIEW"} • ${pc}%</span></h3>
+      <div><b>Missed topics:</b> ${s.missed.map(q=>esc(q.topic)).join(", ")}</div>
+      <div style="margin-top:6px"><b>Study focus:</b></div>
+      <ul>${M.tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`;
+  }).join("") : `<div class="good-msg">🎉 No weak areas among the clues you answered. Great work, Nurse ${esc(S.name)}!</div>`;
+
+  const strong = MOD_ORDER.filter(m => mstat[m].ans && !mstat[m].missed.length);
+  const strongHTML = strong.length ? `<div class="strong">${strong.map(m=>`<span class="chip" style="background:${MODULES[m].hex}">✔ Module ${m}: ${MODULES[m].name}</span>`).join("")}</div>`
+    : `<p class="na">No modules at 100% yet. Keep practicing!</p>`;
+
+  const notTried = MOD_ORDER.filter(m => mstat[m].ans < mstat[m].tot);
+  const unansweredCount = Q.length - answeredQ.length;
+
+  const missedQ = MOD_ORDER.flatMap(m => mstat[m].missed);
+  const missHTML = missedQ.length ? missedQ.map(q => {
+    const r = rs[q.id], M = MODULES[q.mod];
+    return `<div class="miss"><span class="modtag" style="background:${M.hex}">MODULE ${q.mod} • ${esc(q.topic.toUpperCase())}</span>
+      <div class="q">${esc(q.stem)}${q.ans.length>1?" <i>(Select all that apply)</i>":""}</div>
+      <div class="you">Your answer: ${r.picked.map(i=>`${LET[i]}. ${esc(q.opts[i])}`).join("; ")}</div>
+      <div class="right">Correct: ${q.ans.map(i=>`${LET[i]}. ${esc(q.opts[i])}`).join("; ")}</div>
+      <div class="r"><b>Why:</b> ${esc(q.rat)}</div></div>`;
+  }).join("") : `<div class="good-msg">Nothing missed!</div>`;
+
+  const grade = pct>=90?"Charge Nurse Ready 🏆":pct>=80?"Exam Ready ⭐":pct>=70?"Almost There 💪":"Needs More Review 📚";
+  const date = new Date().toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+
+  $("repInner").innerHTML = `
+    <div class="rep-head">
+      <div><div class="hosp"><span class="cross"></span> Rasmussen Hospital • Shift Report</div>
+        <h1>Nurse ${esc(S.name)}'s Performance Report</h1>
+        <div class="meta">NUR2063 Final Exam Jeopardy Review • ${date}</div></div>
+      <div style="text-align:right"><div style="font-size:13px;color:#666">Overall</div>
+        <div style="font-size:22px;font-weight:900;color:${colorFor(pct)}">${grade}</div></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi k1"><div class="n">${money(score)}</div><div class="l">Final score (of ${money(maxPossible)} possible)</div></div>
+      <div class="kpi k2"><div class="n">${pct}%</div><div class="l">${nCorrect} of ${answeredQ.length} correct</div></div>
+      <div class="kpi k3"><div class="n">${sataOk}/${sataQ.length}</div><div class="l">Select-all-that-apply (Double Jeopardy)</div></div>
+      <div class="kpi k4"><div class="n">${answeredQ.length}/25</div><div class="l">Clues answered</div></div>
+    </div>
+    ${unansweredCount?`<p class="na">⚠ You ended with ${unansweredCount} clue${unansweredCount>1?"s":""} unanswered. Modules not fully covered: ${notTried.map(m=>"Module "+m).join(", ")}.</p>`:""}
+
+    <h2>📊 Accuracy by Module</h2>
+    ${rows}
+    <p class="na" style="margin-top:8px">🟢 80%+ strong • 🟡 60–79% review • 🔴 below 60% priority</p>
+
+    <h2>🎯 Weak Areas to Study</h2>
+    ${weakHTML}
+    ${sataQ.length && sataOk < sataQ.length ? `<div class="weak-card amber"><h3>☑ Select All That Apply strategy</h3>
+      You missed ${sataQ.length - sataOk} of ${sataQ.length} SATA clues. Treat each option as its own true/false statement about the client, and don't choose an option just because it sounds related.</div>`:""}
+
+    <h2>💪 Strengths</h2>
+    ${strongHTML}
+
+    <h2>📝 Missed Questions Review</h2>
+    ${missHTML}
+
+    <div class="rep-actions">
+      <button class="btn btn-blue" id="printBtn">🖨 Print / Save as PDF</button>
+      <button class="btn btn-ghost" id="copyBtn">📋 Copy Report Text</button>
+      ${unansweredCount?`<button class="btn btn-ghost" id="contBtn">Keep Playing</button>`:""}
+      <button class="btn btn-gold" id="againBtn">Play Again</button>
+    </div>`;
+
+  if($("contBtn")) $("contBtn").onclick = enterGame;
+  $("printBtn").onclick = () => { try{ window.print(); }catch(e){} };
+  $("copyBtn").onclick = async () => {
+    const lines = [`NUR2063 Jeopardy Review: Nurse ${S.name}`, date,
+      `Score ${money(score)} | ${nCorrect}/${answeredQ.length} correct (${pct}%) | SATA ${sataOk}/${sataQ.length}`, "", "Accuracy by module:"];
+    MOD_ORDER.forEach(m => { const s=mstat[m]; lines.push(`  Module ${m} ${MODULES[m].name}: ${s.ans?`${s.ok}/${s.ans} (${Math.round(s.ok/s.ans*100)}%)`:"not tried"}`); });
+    lines.push("", "Weak areas:");
+    if(weak.length) weak.forEach(({m}) => lines.push(`  Module ${m} ${MODULES[m].name}: missed ${mstat[m].missed.map(q=>q.topic).join(", ")}`));
+    else lines.push("  None");
+    try{ await navigator.clipboard.writeText(lines.join("\n")); $("copyBtn").textContent = "✔ Copied!"; }
+    catch(e){ $("copyBtn").textContent = "Copy not allowed here"; }
+  };
+  $("againBtn").onclick = () => { clearSave(); location.reload(); };
+  if(!unansweredCount) clearSave(); else save();
+}
+
+/* ===================== CONFETTI ===================== */
+function confetti(){
+  try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  const c = $("confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#ffcc33","#3fb4ff","#ec4899","#10b981","#8b5cf6","#ff7a59"];
+  const P = Array.from({length:120}, () => ({x:innerWidth/2, y:innerHeight/3, vx:(Math.random()-.5)*14, vy:Math.random()*-12-3,
+    s:Math.random()*7+4, c:cols[Math.floor(Math.random()*cols.length)], r:Math.random()*6}));
+  let f = 0;
+  (function tick(){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.45; p.r+=.2;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); x.restore(); });
+    if(++f < 90) requestAnimationFrame(tick); else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+</script>
+</body>
+</html>
